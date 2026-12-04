@@ -80,7 +80,10 @@
         </div>
 
         <div id="results_section_div">
-            <div id="kog_category_filter" class="kog_category_filter" role="group" aria-label="Categories"></div>
+            <div class="type_filter_row" id="kog_category_filter_row">
+                <span class="sort_label" id="kog_category_filter_label">Show</span>
+                <div id="kog_category_filter" class="type_filter" role="group" aria-labelledby="kog_category_filter_label"></div>
+            </div>
             <div id="results_sorting_buttons_div">
                 <div class="sort_row">
                     <span class="sort_label" id="sort_label">Sort by</span>
@@ -238,7 +241,6 @@
         const container = document.getElementById("kog_category_filter")
         const chips = kog_categories().map(category => {
             const label = document.createElement("label")
-            label.className = "kog_category"
             const checkbox = document.createElement("input")
             checkbox.type = "checkbox"
             checkbox.value = category

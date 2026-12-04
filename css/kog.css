@@ -104,17 +104,8 @@
     text-align: center;
 }
 
-/* ---------- Category filter ---------- */
+/* ---------- Category filter (styled by .type_filter in css/ddnet.css) ---------- */
 
-.kog_category_filter {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.4rem 1rem;
+#kog_category_filter_row {
     margin-bottom: 1rem;
-    font-size: 0.875rem;
-}
-
-.kog_category {
-    cursor: pointer;
 }

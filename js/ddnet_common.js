@@ -8,6 +8,7 @@ const DDNET_PLAYER_SEARCH_URL = "https://ddnet.org/players/?query="
 const DDNET_MAX_CONCURRENT_FETCHES = 8
 const DDNET_SAVED_USERNAMES_KEY = "usernames"
 const DDNET_SAVED_REGION_KEY = "ddnet_region"
+const DDNET_HIDDEN_TYPES_KEY = "ddnet_hidden_types"
 const DDNET_MASTER_SERVERS_URL = "https://master1.ddnet.org/ddnet/15/servers.json"
 
 // ---------- URLs ----------
@@ -439,6 +440,25 @@ function save_usernames(usernames) {
         localStorage.setItem(DDNET_SAVED_USERNAMES_KEY, JSON.stringify(usernames))
     } catch (err) {
         console.log("Could not save usernames", err)
+    }
+}
+
+// ---------- Hidden map types (e.g. "Brutal", unticked in the type filter) ----------
+
+function load_hidden_types() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(DDNET_HIDDEN_TYPES_KEY))
+        return Array.isArray(saved) ? saved.filter(type => typeof type === "string") : []
+    } catch (err) {
+        return []
+    }
+}
+
+function save_hidden_types(types) {
+    try {
+        localStorage.setItem(DDNET_HIDDEN_TYPES_KEY, JSON.stringify(types))
+    } catch (err) {
+        console.log("Could not save hidden types", err)
     }
 }
 

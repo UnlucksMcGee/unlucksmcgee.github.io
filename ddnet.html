@@ -115,6 +115,10 @@
             </section>
             <h3 class="section_title"><span class="unfinished_only">Unfinished maps</span><span class="rank_only">Finished maps</span></h3>
             <div id="results_sorting_buttons_div" style="display: none;">
+                <div class="type_filter_row">
+                    <span class="sort_label" id="type_filter_label">Show</span>
+                    <div id="type_filter" class="type_filter" role="group" aria-labelledby="type_filter_label"></div>
+                </div>
                 <div class="sort_row">
                     <span class="sort_label" id="sort_label">Sort by</span>
                     <div class="sort_options" role="radiogroup" aria-labelledby="sort_label" aria-describedby="sort_description">
@@ -193,6 +197,7 @@
     // Rankings mode results
     let finished_maps_dict = {} // key is server type e.g. Novice, value is array of finished map names
     let finished_map_details_dict = {} // first key is server type e.g. Novice, nested key is map name with details
+    let hidden_types = load_hidden_types() // map types unticked in the type filter, e.g. ["Brutal"]
     let current_username = ""
     let current_player_points = null
 
@@ -738,6 +743,10 @@
         clear_element(map_results_div)
         clear_element(player_results_div)
 
+        const maps_by_type = current_mode === "rank" ? finished_maps_dict : common_unfinished_maps_dict
+        const types_with_maps = Object.keys(maps_by_type).filter(type => (maps_by_type[type].size || maps_by_type[type].length) > 0)
+        render_type_filter(types_with_maps)
+
         if (current_mode === "rank") {
             display_rank_results(radio_button_id)
         } else {
@@ -745,9 +754,35 @@
         }
 
         if (!map_results_div.hasChildNodes()) {
-            map_results_div.textContent = "None"
+            const any_hidden = types_with_maps.some(type => hidden_types.includes(type))
+            map_results_div.textContent = any_hidden ? "None in the ticked map types" : "None"
         }
         results_sorting_buttons_div.style.display = ""
+    }
+
+    // One checkbox per map type that has maps; unticked types are hidden and remembered
+    function render_type_filter(types) {
+        const boxes = types.map(type => {
+            const label = document.createElement("label")
+            const checkbox = document.createElement("input")
+            checkbox.type = "checkbox"
+            checkbox.value = type
+            checkbox.checked = !hidden_types.includes(type)
+            checkbox.addEventListener("change", () => {
+                hidden_types = checkbox.checked ? hidden_types.filter(t => t !== type) : hidden_types.concat([type])
+                save_hidden_types(hidden_types)
+                display_results(get_checked_sort_id())
+            })
+            label.appendChild(checkbox)
+            label.appendChild(document.createTextNode(" " + type))
+            return label
+        })
+        document.getElementById("type_filter").replaceChildren(...boxes)
+    }
+
+    function get_checked_sort_id() {
+        const checked = document.querySelector("input[name=sorting_list]:checked")
+        return checked ? checked.id : MODES[current_mode]["default_sort"]
     }
 
     function display_unfinished_results(radio_button_id) {
@@ -756,6 +791,9 @@
         }
 
         for (const server_type in common_unfinished_maps_dict) {
+            if (hidden_types.includes(server_type)) {
+                continue
+            }
             const details = unfinished_map_details_dict[server_type] || {}
             const sorted_map_names = Array.from(common_unfinished_maps_dict[server_type]).sort(get_map_comparator(radio_button_id, details))
             if (sorted_map_names.length == 0) {
@@ -775,6 +813,9 @@
         player_results_div.appendChild(create_player_link(current_username, current_player_points))
 
         for (const server_type in finished_maps_dict) {
+            if (hidden_types.includes(server_type)) {
+                continue
+            }
             const details = finished_map_details_dict[server_type] || {}
             const sorted_map_names = finished_maps_dict[server_type].slice().sort(get_map_comparator(radio_button_id, details))
             if (sorted_map_names.length == 0) {

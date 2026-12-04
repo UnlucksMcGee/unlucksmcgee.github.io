@@ -72,6 +72,33 @@ test("re-sorting by name", () => {
     assert.ok(!doc.getElementById("sorting_percentile").checked)
 })
 
+test("type checkboxes hide map types, keep the sort and are remembered", () => {
+    const boxes = () => [...doc.querySelectorAll("#type_filter input")]
+    const sections = d => [...d.querySelectorAll(".map_section")].map(s => s.id)
+    // only types with maps get a checkbox
+    assert.deepEqual(boxes().map(b => b.value), ["Novice", "Moderate"])
+    assert.ok(boxes().every(b => b.checked))
+    boxes()[0].click() // hide Novice
+    assert.deepEqual(sections(doc), ["Moderate"])
+    assert.ok(doc.getElementById("sorting_name").checked)
+    assert.equal(w.localStorage.getItem("ddnet_hidden_types"), '["Novice"]')
+    boxes()[1].click() // hide Moderate too
+    assert.equal(doc.getElementById("map_results_div").textContent, "None in the ticked map types")
+    assert.deepEqual(boxes().map(b => b.checked), [false, false])
+    boxes()[0].click()
+    boxes()[1].click()
+    assert.deepEqual(sections(doc), ["Novice", "Moderate"])
+    assert.equal(w.localStorage.getItem("ddnet_hidden_types"), "[]")
+})
+
+test("saved hidden types apply to the next search", async () => {
+    const page = load_page("ddnet.html", { saved_usernames: [rank_player.player], query: "?mode=rank", storage: { ddnet_hidden_types: '["Moderate"]' } })
+    page.search()
+    await tick()
+    assert.deepEqual([...page.document.querySelectorAll(".map_section")].map(s => s.id), ["Novice"])
+    assert.deepEqual([...page.document.querySelectorAll("#type_filter input")].map(b => b.checked), [true, false])
+})
+
 test("not-found message", async () => {
     player_input().value = "zzqx no such"
     w.alerts.length = 0

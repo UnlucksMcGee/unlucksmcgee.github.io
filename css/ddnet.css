@@ -296,7 +296,7 @@ select:focus {
 }
 
 .btn:focus-visible,
-#results_sorting_buttons_div input:focus-visible + label {
+.sort_options input:focus-visible + label {
     outline: none;
     box-shadow: var(--focus);
 }
@@ -507,6 +507,85 @@ input[type="text"].input_error {
     margin-bottom: 1.5rem;
 }
 
+/* Map type (DDNet) / category (KoG) checkboxes: untick to hide.
+   Squared chips with a visible tick box, so they read as on/off toggles rather than the sort pills. */
+.type_filter_row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 0.75rem;
+}
+
+.type_filter_row:has(.type_filter:empty) {
+    display: none;
+}
+
+.type_filter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.type_filter label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.75rem 0.35rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.type_filter label:hover {
+    border-color: var(--accent);
+}
+
+.type_filter label:has(input:not(:checked)) {
+    background-color: var(--surface-muted);
+    color: var(--text-muted);
+}
+
+.type_filter input {
+    appearance: none;
+    flex: none;
+    display: grid;
+    place-content: center;
+    width: 1.05rem;
+    height: 1.05rem;
+    margin: 0;
+    border: 1.5px solid var(--text-muted);
+    border-radius: 0.3rem;
+    background-color: var(--surface);
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.type_filter input:checked {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+.type_filter input:checked::after {
+    content: "";
+    width: 0.28rem;
+    height: 0.55rem;
+    border: solid var(--on-accent);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-1px) rotate(45deg);
+}
+
+.type_filter input:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+}
+
 .sort_row {
     display: flex;
     flex-wrap: wrap;
@@ -539,7 +618,7 @@ input[type="text"].input_error {
     text-align: center;
 }
 
-#results_sorting_buttons_div input {
+.sort_options input {
     position: absolute;
     opacity: 0;
     width: 1px;
@@ -547,7 +626,7 @@ input[type="text"].input_error {
     pointer-events: none;
 }
 
-#results_sorting_buttons_div label {
+.sort_options label {
     display: inline-block;
     padding: 0.4rem 0.9rem;
     border: 1px solid var(--border);
@@ -560,11 +639,11 @@ input[type="text"].input_error {
     transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
-#results_sorting_buttons_div label:hover {
+.sort_options label:hover {
     border-color: var(--accent);
 }
 
-#results_sorting_buttons_div input:checked + label {
+.sort_options input:checked + label {
     background-color: var(--accent);
     border-color: var(--accent);
     color: var(--on-accent);
