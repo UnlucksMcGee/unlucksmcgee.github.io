@@ -197,6 +197,8 @@ function autocomplete(inp, arr) {
         x[currentFocus].click();
       }
     } else if (e.key === "Escape") {
+      /*search fields clear themselves on Escape: only close the list*/
+      e.preventDefault();
       closeAllLists();
     }
   });

@@ -76,10 +76,10 @@
             <p class="field_label"><span class="unfinished_only">Players</span><span class="rank_only">Player</span> <span class="field_hint">(names are case-sensitive)</span></p>
             <div id="textinputs">
                 <div class="textdiv">
-                    <input type="text" class="username_text_input" value="UnlucksMcGee" aria-label="Player name"><button class="btn btn_icon btn_remove" title="Remove player" aria-label="Remove player" onclick="remove_player_row(this)">&times;</button>
+                    <input type="search" class="player_name_input" value="UnlucksMcGee" aria-label="Player name"><button class="btn btn_icon btn_remove" title="Remove player" aria-label="Remove player" onclick="remove_player_row(this)">&times;</button>
                 </div>
                 <div class="textdiv">
-                    <input type="text" class="username_text_input" value="Eyesore" aria-label="Player name"><button class="btn btn_icon btn_remove" title="Remove player" aria-label="Remove player" onclick="remove_player_row(this)">&times;</button>
+                    <input type="search" class="player_name_input" value="Eyesore" aria-label="Player name"><button class="btn btn_icon btn_remove" title="Remove player" aria-label="Remove player" onclick="remove_player_row(this)">&times;</button>
                 </div>
             </div>
             <div class="search_actions">
@@ -164,7 +164,7 @@
     // Names are suggested by ddnet.org's player search as you type
     const player_name_source = search_ddnet_players
 
-    for (const textinput_element of document.getElementsByClassName("username_text_input")) {
+    for (const textinput_element of document.getElementsByClassName("player_name_input")) {
         autocomplete(textinput_element, player_name_source);
     }
 
@@ -253,7 +253,7 @@
     }
 
     function get_entered_usernames() {
-        return [...document.getElementsByClassName("username_text_input")].map(input => input.value)
+        return [...document.getElementsByClassName("player_name_input")].map(input => input.value)
     }
 
     // Removes a player row, but always keeps at least one box (the last one is just cleared)
@@ -277,8 +277,8 @@
         new_div.className = "textdiv"
 
         const new_input = document.createElement("input")
-        new_input.type = "text"
-        new_input.className = "username_text_input"
+        new_input.type = "search"
+        new_input.className = "player_name_input"
         new_input.setAttribute("aria-label", "Player name")
 
         const new_delete_button = document.createElement("button")
@@ -710,7 +710,7 @@
 
     function mark_failed_inputs(failed_results) {
         const reasons = new Map(failed_results.map(result => [result.username, describe_fetch_error(result.error)]))
-        for (const input of document.getElementsByClassName("username_text_input")) {
+        for (const input of document.getElementsByClassName("player_name_input")) {
             if (reasons.has(input.value)) {
                 input.classList.add("input_error")
                 input.setAttribute("aria-invalid", "true")

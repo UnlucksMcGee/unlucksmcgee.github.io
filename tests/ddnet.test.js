@@ -5,7 +5,7 @@ const { XSS_PLAYER, players, load_page, tick, cell_texts } = require("./helpers"
 
 const w = load_page("ddnet.html", { saved_usernames: ["A", "B", XSS_PLAYER] })
 const doc = w.document
-const inputs = () => [...doc.querySelectorAll(".username_text_input")]
+const inputs = () => [...doc.querySelectorAll(".player_name_input")]
 const set_names = names => {
     while (inputs().length < names.length) w.add_textbox()
     while (inputs().length > names.length) w.remove_textbox()
@@ -148,14 +148,14 @@ test("removing the last player row clears it instead", () => {
     const page = load_page("ddnet.html", { saved_usernames: ["Solo"] })
     const button = page.document.querySelector(".btn_remove")
     button.click()
-    const boxes = page.document.querySelectorAll(".username_text_input")
+    const boxes = page.document.querySelectorAll(".player_name_input")
     assert.equal(boxes.length, 1)
     assert.equal(boxes[0].value, "")
 })
 
 test("falls back to default names when nothing is saved", () => {
     const fresh = load_page("ddnet.html")
-    assert.deepEqual([...fresh.document.querySelectorAll(".username_text_input")].map(i => i.value), ["UnlucksMcGee", "Eyesore"])
+    assert.deepEqual([...fresh.document.querySelectorAll(".player_name_input")].map(i => i.value), ["UnlucksMcGee", "Eyesore"])
 })
 
 test("intersect_unfinished_maps", () => {

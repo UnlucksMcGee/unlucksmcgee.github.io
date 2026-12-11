@@ -9,6 +9,7 @@ const { load_page, REPO } = require("./helpers")
 
 test("autocomplete: every name box opts out of browser autofill and password managers", () => {
     const check = input => {
+        assert.equal(input.type, "search") // password managers skip search fields
         assert.equal(input.getAttribute("autocomplete"), "off")
         assert.ok(input.hasAttribute("data-1p-ignore"))
         assert.equal(input.getAttribute("data-lpignore"), "true")
@@ -17,10 +18,10 @@ test("autocomplete: every name box opts out of browser autofill and password man
     }
     const w = load_page("ddnet.html")
     w.add_textbox() // boxes added later get it too
-    const inputs = [...w.document.querySelectorAll(".username_text_input")]
+    const inputs = [...w.document.querySelectorAll(".player_name_input")]
     assert.equal(inputs.length, 3)
     inputs.forEach(check)
-    load_page("ddnet.html", { query: "?mode=rank" }).document.querySelectorAll(".username_text_input").forEach(check)
+    load_page("ddnet.html", { query: "?mode=rank" }).document.querySelectorAll(".player_name_input").forEach(check)
 })
 
 // ---- minimal page with only js/autocomplete.js ----

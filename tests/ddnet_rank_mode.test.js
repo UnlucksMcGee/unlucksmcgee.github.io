@@ -7,7 +7,7 @@ const { REPO, rank_player, load_page, tick, cell_texts } = require("./helpers")
 
 const w = load_page("ddnet.html", { saved_usernames: [rank_player.player, "Eyesore"], query: "?mode=rank" })
 const doc = w.document
-const player_input = () => doc.querySelector(".username_text_input")
+const player_input = () => doc.querySelector(".player_name_input")
 const notice_text = d => d.getElementById("search_notice").hidden ? null
     : d.getElementById("search_notice_text").textContent + " " + [...d.querySelectorAll("#search_notice_list li")].map(li => li.textContent).join(" | ")
 const data_rows = () => [...doc.querySelectorAll(".map_section tr")].filter(tr => tr.querySelector("td"))
@@ -22,7 +22,7 @@ test("radio defaults and saved name", () => {
     assert.equal(doc.getElementById("mode_tab_unfinished").getAttribute("aria-selected"), "false")
     assert.ok(doc.getElementById("map_results_div").classList.contains("wide_tables"))
     // the second saved name is kept (hidden in this mode)
-    assert.equal(doc.querySelectorAll(".username_text_input").length, 2)
+    assert.equal(doc.querySelectorAll(".player_name_input").length, 2)
 })
 
 test("search renders finished maps sorted by percentile", async () => {
@@ -180,7 +180,7 @@ test("switching modes clears results, drops a loading search and updates the URL
 
 test("an empty first name gives a message in rankings mode", () => {
     const page = load_page("ddnet.html", { query: "?mode=rank" })
-    page.document.querySelector(".username_text_input").value = ""
+    page.document.querySelector(".player_name_input").value = ""
     page.search()
     assert.deepEqual(page.alerts, [])
     assert.equal(notice_text(page.document), "Enter a player name to search. ")
