@@ -10,6 +10,14 @@ and writes:
 median_time: median over players of each player's best time on the map.
 top_time:    fastest of the best race time and the best team race time.
 Both are null when the map has no finishes.
+min_team, team_finishes, smaller_teams: only on maps (practically) no team smaller
+             than 3 has finished. min_team is the smallest team size once outliers are
+             dropped: the smallest sizes, as long as together they make up at most 2% of the
+             map's team finishes (a few duos on a clear 3+ map are skips or exploits).
+             team_finishes counts the map's team finishes (teams of 2+), smaller_teams
+             the ones dropped.
+             Team sizes come from teamrace, one row per member sharing an ID; it only holds
+             finishes made with /team, so solo and team 0 finishes are invisible here.
 
 Everything is computed from the dump in a single pass over the (unindexed)
 race table, plus a small pass over teamrace. Stdlib only, Python 3.11+.
@@ -25,6 +33,7 @@ import sqlite3
 import statistics
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -32,6 +41,22 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 # Sanity limits against the previously published file (see check_sanity)
 MIN_MAP_RATIO = 0.98  # maps are rarely removed, so the map count shouldn't drop much
 MAX_EXTRA_NULL_FRACTION = 0.01  # share of maps that may newly lose their times
+
+MIN_REAL_TEAM_SIZE = 2  # teamrace "teams" smaller than this are ignored
+MIN_TEAM_BADGE = 3  # min_team is only written when it is at least this
+MAX_OUTLIER_FRACTION = 0.02  # share of a map's team finishes that may be dropped as outliers
+
+
+def min_team_size(sizes: list[int]) -> int:
+    """Smallest team size after dropping the smallest sizes while they make up at most
+    MAX_OUTLIER_FRACTION of the finishes. Whole sizes only: either all teams of 2 go or none."""
+    counts = Counter(sizes)
+    dropped = 0
+    for size in sorted(counts):
+        if dropped + counts[size] > MAX_OUTLIER_FRACTION * len(sizes):
+            return size
+        dropped += counts[size]
+    raise AssertionError("unreachable: the sizes can't all be outliers")
 
 
 def log(msg: str) -> None:
@@ -93,7 +118,15 @@ def build(db_path: Path, updated_date: dt.date | None):
     log(f"  {groups:,} map/player pairs on {len(median)} maps in {time.perf_counter() - t:.1f}s")
 
     t = time.perf_counter()
-    team_top = dict(con.execute("SELECT Map, MIN(Time) FROM teamrace GROUP BY Map"))
+    team_top: dict[str, float] = {}
+    team_sizes: dict[str, list[int]] = {}
+    query = "SELECT Map, COUNT(DISTINCT Name), MIN(Time) FROM teamrace GROUP BY Map, ID"
+    for map_name, size, team_time in con.execute(query):
+        if map_name not in team_top or team_time < team_top[map_name]:
+            team_top[map_name] = team_time
+        # A handful of stray 1-member "teams" exist on ordinary duo maps: not real team finishes
+        if size >= MIN_REAL_TEAM_SIZE:
+            team_sizes.setdefault(map_name, []).append(size)
     log(f"Scanned teamrace ({len(team_top)} maps) in {time.perf_counter() - t:.1f}s")
     con.close()
 
@@ -104,6 +137,12 @@ def build(db_path: Path, updated_date: dt.date | None):
             "median_time": r2(median.get(m)),
             "top_time": r2(min(tops)) if tops else None,
         }
+        sizes = team_sizes.get(m)
+        min_team = min_team_size(sizes) if sizes else None
+        if min_team is not None and min_team >= MIN_TEAM_BADGE:
+            map_data[m]["min_team"] = min_team
+            map_data[m]["team_finishes"] = len(sizes)
+            map_data[m]["smaller_teams"] = sum(1 for n in sizes if n < min_team)
 
     if updated_date is None:
         if not latest_ts:
@@ -160,8 +199,10 @@ def write_outputs(out_dir: Path, map_data, updated_date: dt.date) -> None:
     (out_dir / "map_data.js").write_text(map_js, encoding="utf-8", newline="\n")
 
     with_median = sum(1 for v in map_data.values() if v["median_time"] is not None)
+    with_min_team = sum(1 for v in map_data.values() if "min_team" in v)
     log(
         f"Wrote {out_dir / 'map_data.js'} ({len(map_data)} maps, {with_median} with finishes, "
+        f"{with_min_team} finished (practically) only by teams of {MIN_TEAM_BADGE}+, "
         f"updated {format_date(updated_date)})"
     )
 

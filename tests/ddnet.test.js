@@ -13,7 +13,8 @@ const set_names = names => {
 }
 const notice = () => doc.getElementById("search_notice")
 const notice_items = () => [...doc.querySelectorAll("#search_notice_list li")].map(li => li.textContent)
-const first_column = section => [...doc.querySelectorAll("#" + section + " tr td:first-child")].map(td => td.textContent)
+// Map names only (the link text, without any team badge after it)
+const first_column = section => [...doc.querySelectorAll("#" + section + " tr td:first-child > a")].map(a => a.textContent)
 
 test("loads saved names, last-updated text and one default sort radio", () => {
     assert.deepEqual(inputs().map(i => i.value), ["A", "B", XSS_PLAYER])
@@ -183,8 +184,13 @@ test("search: intersection, XSS-safe rendering, encoded fetch URL, saved names",
     assert.deepEqual(cell_texts([...doc.querySelectorAll("#Novice tr")].slice(1)), [
         ["Beta", "1", "500", "01:06:40 / ?"],
         ["Alpha", "1", "100", "01:40 / 00:50"],
-        ["Gamma", "5", "10", "? / 01:01:40"],
+        ["Gamma3+", "5", "10", "? / 01:01:40"],
     ])
+    // Only Gamma has no team finish smaller than 3: its badge follows the link in the same cell
+    const badges = [...doc.querySelectorAll("#Novice .team_badge")]
+    assert.equal(badges.length, 1)
+    assert.equal(badges[0].previousElementSibling.textContent, "Gamma")
+    assert.equal(badges[0].title, "3+ players in the only team finish")
     assert.equal(doc.querySelectorAll("img").length, 0)
     const links = [...doc.querySelectorAll("#player_results_div a")]
     assert.equal(links.length, 3)

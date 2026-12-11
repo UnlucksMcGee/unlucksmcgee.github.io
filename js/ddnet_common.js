@@ -112,6 +112,21 @@ function get_top_time(map_name) {
     return get_map_data_value(map_name, "top_time")
 }
 
+// Only set on maps (practically) no team smaller than 3 has finished with /team: the smallest
+// team size once rare smaller teams (at most 2% of the team finishes, see build_ddnet_data.py) are dropped
+function get_min_team(map_name) {
+    return get_map_data_value(map_name, "min_team")
+}
+
+function get_team_finishes(map_name) {
+    return get_map_data_value(map_name, "team_finishes")
+}
+
+// How many of the team finishes were by teams smaller than min_team (the dropped outliers)
+function get_smaller_teams(map_name) {
+    return get_map_data_value(map_name, "smaller_teams")
+}
+
 function get_map_data_last_updated() {
     return (typeof map_data_last_updated === "string") ? map_data_last_updated : "?"
 }
@@ -364,6 +379,61 @@ function create_map_link(map_name) {
     link.rel = "noopener"
     link.textContent = map_name
     return link
+}
+
+// Tooltip text for a map's team badge
+// Tooltip, e.g. "3+ players in all 509 team finishes" or "5+ players in 2298 of 2337 team finishes".
+// "Team finishes" are /team finishes (teamrace): solo and team 0 finishes aren't known.
+function describe_team_badge(min_team, team_finishes, smaller_teams) {
+    const players = min_team + "+ players in "
+    const has_smaller = smaller_teams !== null && smaller_teams > 0
+    if (team_finishes === null) {
+        return players + (has_smaller ? "most" : "all") + " team finishes"
+    }
+    if (has_smaller) {
+        return players + (team_finishes - smaller_teams) + " of " + team_finishes + " team finishes"
+    }
+    if (team_finishes === 1) {
+        return players + "the only team finish"
+    }
+    return players + "all " + team_finishes + " team finishes"
+}
+
+// "3+" style badge for maps (practically) no team smaller than N has finished, or null
+function create_team_badge(map_name) {
+    const min_team = get_min_team(map_name)
+    if (min_team === null) {
+        return null
+    }
+    const description = describe_team_badge(min_team, get_team_finishes(map_name), get_smaller_teams(map_name))
+    const badge = document.createElement("span")
+    badge.className = "team_badge"
+    badge.title = description
+    badge.setAttribute("role", "img")
+    badge.setAttribute("aria-label", description)
+
+    // Two-person icon
+    const svg_ns = "http://www.w3.org/2000/svg"
+    const icon = document.createElementNS(svg_ns, "svg")
+    icon.setAttribute("viewBox", "0 0 24 24")
+    icon.setAttribute("aria-hidden", "true")
+    const path = document.createElementNS(svg_ns, "path")
+    path.setAttribute("d", "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM1 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H1zm17.5 1v-1c0-2-1-3.8-2.6-5.1L17 15c3.3 0 6 2 6 4.5V21z")
+    icon.appendChild(path)
+    badge.appendChild(icon)
+    badge.appendChild(document.createTextNode(min_team + "+"))
+    return badge
+}
+
+// The map link, followed by its team badge if it has one
+function create_map_name_cell(map_name) {
+    const fragment = document.createDocumentFragment()
+    fragment.appendChild(create_map_link(map_name))
+    const badge = create_team_badge(map_name)
+    if (badge !== null) {
+        fragment.appendChild(badge)
+    }
+    return fragment
 }
 
 // rows: array of arrays of cells; a cell is a Node or a value shown as text.

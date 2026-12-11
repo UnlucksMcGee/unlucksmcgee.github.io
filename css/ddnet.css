@@ -771,6 +771,35 @@ input[type="text"].input_error {
     text-decoration: underline;
 }
 
+/* "3+" after a map name: (practically) only /team finishes by 3+ players (details in the tooltip) */
+.team_badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    margin-left: 0.4rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    background-color: var(--accent-soft);
+    /* --accent-hover: --accent on --accent-soft is just under 4.5:1 contrast in dark mode */
+    color: var(--accent-hover);
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    cursor: help;
+}
+
+/* Hovered rows turn --accent-soft too: keep the pill visible */
+.map_section tbody tr:hover .team_badge {
+    background-color: var(--surface);
+}
+
+.team_badge svg {
+    width: 0.9em;
+    height: 0.9em;
+    fill: currentColor;
+}
+
 #map_data_last_updated_p {
     margin-top: 1.5rem;
     text-align: center;

@@ -800,7 +800,7 @@
                 continue // skip empty tables
             }
             const rows = sorted_map_names.map(map_name => [
-                create_map_link(map_name),
+                create_map_name_cell(map_name),
                 details[map_name] ? details[map_name]["points"] : null,
                 details[map_name] ? details[map_name]["total_finishes"] : null,
                 format_time(get_median_time(map_name)) + " / " + format_time(get_top_time(map_name))
@@ -822,7 +822,7 @@
                 continue // skip empty tables
             }
             const rows = sorted_map_names.map(map_name => [
-                create_map_link(map_name),
+                create_map_name_cell(map_name),
                 details[map_name]["points"],
                 format_value(details[map_name]["rank"]) + "/" + format_value(details[map_name]["total_finishes"]),
                 format_percentile(details[map_name]["rank_percentile"]),

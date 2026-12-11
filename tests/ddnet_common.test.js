@@ -57,6 +57,35 @@ test("map_data lookups handle missing, null and prototype names", () => {
     assert.equal(w.get_median_time("__proto__"), null)
     assert.equal(w.get_median_time("constructor"), null)
     assert.equal(w.get_map_data_last_updated(), "3 November 2026")
+    assert.equal(w.get_min_team("Quad"), 4)
+    assert.equal(w.get_team_finishes("Quad"), 562)
+    assert.equal(w.get_min_team("Alpha"), null)
+    assert.equal(w.get_min_team("Nope"), null)
+})
+
+test("team badge: only on maps with min_team, text and tooltip", () => {
+    assert.equal(w.create_team_badge("Alpha"), null)
+    assert.equal(w.create_team_badge("Nope"), null)
+    const quad = w.create_team_badge("Quad")
+    assert.equal(quad.className, "team_badge")
+    assert.equal(quad.textContent, "4+")
+    assert.equal(quad.title, "4+ players in all 562 team finishes")
+    assert.equal(quad.getAttribute("aria-label"), quad.title)
+    assert.equal(quad.querySelector("svg").getAttribute("aria-hidden"), "true")
+    assert.equal(w.create_team_badge("Gamma").title, "3+ players in the only team finish")
+    assert.equal(w.create_team_badge("NoCount").title, "3+ players in all team finishes")
+    assert.equal(w.create_team_badge("OnlyDropped").title, "3+ players in most team finishes")
+    // Rare smaller teams were dropped as outliers: say how many
+    const five = w.create_team_badge("Five")
+    assert.equal(five.textContent, "5+")
+    assert.equal(five.title, "5+ players in 2298 of 2337 team finishes")
+
+    const cell = w.document.createElement("td")
+    cell.appendChild(w.create_map_name_cell("Quad"))
+    assert.deepEqual([...cell.children].map(e => e.tagName), ["A", "SPAN"])
+    const plain = w.document.createElement("td")
+    plain.appendChild(w.create_map_name_cell("Alpha"))
+    assert.deepEqual([...plain.children].map(e => e.tagName), ["A"])
 })
 
 test("comparators", () => {

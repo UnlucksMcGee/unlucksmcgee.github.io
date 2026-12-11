@@ -46,7 +46,7 @@ test("search renders finished maps sorted by percentile", async () => {
     assert.equal(doc.getElementById("sort_description").textContent, "Your weakest ranks first: the best maps to improve on")
     assert.deepEqual(cell_texts([...doc.querySelectorAll("#Novice tr")].slice(1)), [
         ["Beta", "2", "251/501", "50.0", "01:08:20 / 01:06:40 / ?"],
-        ["Diversity", "5", "13603/61453", "77.8", "12:59 / 25:33 / 01:25"],
+        ["Diversity4+", "5", "13603/61453", "77.8", "12:59 / 25:33 / 01:25"],
         ["Alpha", "1", "1/100", "100.0", "00:50 / 01:40 / 00:50"],
     ])
     assert.deepEqual(cell_texts([...doc.querySelectorAll("#Moderate tr")].slice(1)), [
@@ -54,6 +54,10 @@ test("search renders finished maps sorted by percentile", async () => {
         ["<b>x</b>", "9", "4/10", "66.6", "00:05 / 00:10 / 00:05"],
     ])
     assert.equal(doc.querySelectorAll(".map_section b").length, 0)
+    // Team badge in rankings mode too: only Diversity has one, after its link
+    const badges = [...doc.querySelectorAll(".map_section .team_badge")]
+    assert.equal(badges.length, 1)
+    assert.equal(badges[0].previousElementSibling.textContent, "Diversity")
 
     // Percentile column ascending within each section, values in [0, 100]
     for (const section of doc.querySelectorAll(".map_section")) {
@@ -67,7 +71,7 @@ test("search renders finished maps sorted by percentile", async () => {
 
 test("re-sorting by name", () => {
     w.display_results("sorting_name")
-    assert.deepEqual([...doc.querySelectorAll("#Novice tr td:first-child")].map(td => td.textContent), ["Alpha", "Beta", "Diversity"])
+    assert.deepEqual([...doc.querySelectorAll("#Novice tr td:first-child > a")].map(a => a.textContent), ["Alpha", "Beta", "Diversity"])
     assert.ok(doc.getElementById("sorting_name").checked)
     assert.ok(!doc.getElementById("sorting_percentile").checked)
 })

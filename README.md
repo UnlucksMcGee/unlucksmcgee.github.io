@@ -40,6 +40,15 @@ GitHub emails you. Pass `--skip-checks` to override it.
 `median_time` is the median of each player's best time on a map. ddnet.org's own median counts
 every finish, repeats included, so the two differ, most of all on maps people grind.
 
+Maps that (practically) only teams of 3 or more have finished get a "3+" style badge next to their
+name (`min_team` in `map_data.js`, with `team_finishes` and `smaller_teams` for the tooltip). Team
+sizes come from the dump's `teamrace` table, which holds one row per member for every finish made
+with `/team`. 1-member "teams" are ignored, and `team_finishes` counts the rest. Before taking the
+smallest size, the smallest sizes are dropped, starting from 2, as long as together they are at
+most 2% of the map's team finishes, so a few duo skips don't hide a badge (in the March 2025 dump,
+High Five is 5+ despite 39 smaller teams out of 2337). Finishes outside
+`/team` (team 0, or solo) aren't in `teamrace`, so the badge says nothing about them.
+
 ## KoG page
 
 `kog.html` lists the KoG (King of Gores, https://kog.tw) maps that none of the saved players has

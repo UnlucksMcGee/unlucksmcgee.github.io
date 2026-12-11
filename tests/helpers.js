@@ -11,9 +11,13 @@ const STAND_IN_MAP_DATA = `const map_data_last_updated = "3 November 2026";
 const map_data = {
     "Alpha": {"median_time": 100, "top_time": 50},
     "Beta": {"median_time": 4000, "top_time": null},
-    "Gamma": {"median_time": null, "top_time": 3700},
+    "Gamma": {"median_time": null, "top_time": 3700, "min_team": 3, "team_finishes": 1, "smaller_teams": 0},
+    "Quad": {"median_time": 900, "top_time": 300, "min_team": 4, "team_finishes": 562, "smaller_teams": 0},
+    "Five": {"median_time": 900, "top_time": 300, "min_team": 5, "team_finishes": 2337, "smaller_teams": 39},
+    "NoCount": {"median_time": 900, "top_time": 300, "min_team": 3},
+    "OnlyDropped": {"median_time": 900, "top_time": 300, "min_team": 3, "smaller_teams": 2},
     "<b>x</b>": {"median_time": 10, "top_time": 5},
-    "Diversity": {"median_time": 1533.1, "top_time": 85.44}
+    "Diversity": {"median_time": 1533.1, "top_time": 85.44, "min_team": 4, "team_finishes": 7, "smaller_teams": 0}
 };`
 
 // Stand-in for js/kog_map_data.js (regenerated monthly), in the same format
